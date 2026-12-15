@@ -38,13 +38,14 @@ async function call(action, fields = {}) {
 // 分類の一覧と説明は GAS（Category_Master）から届いたものをそのまま使う
 function buildPrompt(job) {
   const cats = job.cats.map(c => `- ${c.name}：${c.note || "（説明なし）"}`).join("\n");
+  const names = (Array.isArray(job.names) ? job.names : []).join("、");
   const n = job.image.split(",").length;
   const intro = n > 1
     ? `上の ${n}枚の画像は、1枚の長いレシートを上から順に分けて撮った写真です。1枚のレシートとしてまとめてください。写真どうしで重なって写っている行は、1回だけ数えます。`
     : "上の画像は、日本のお店のレシートの写真です。";
   return `${intro}内容を次の形の JSON だけで答えてください（前後に文章やコードブロックを付けない）。
 
-{"store":"店名","date":"YYYY-MM-DD","total":合計金額,"items":[{"name":"品名","price":金額,"category":"分類名"}]}
+{"store":"店名","date":"YYYY-MM-DD","total":合計金額,"items":[{"name":"品名","label":"呼び名","price":金額,"qty":数,"category":"分類名"}]}
 
 ルール：
 - store はお店の名前（支店名は付けない。例：「クスリのアオキ 鶴岡店」→「クスリのアオキ」）。読めなければ ""。
@@ -54,10 +55,12 @@ function buildPrompt(job) {
 - price はその行に印字された金額の整数（円）。数量が複数なら、その行の合計。
 - 値引き・割引の行は、対象の品物（ふつうは直前の行）と同じ category で、price を負の数にして入れる。
 - category は、下の分類名のどれか1つを、表記どおりに入れる。迷ったら説明を読んで、いちばん近いものを選ぶ。
+- qty は買った数。「2コ」「2点」「×2」などの印字があればその整数、なければ 1。品名の一部の入数（「10個入」「5P」「12R」など）は数えない。
+- label は、家で呼ぶときの短い品物の名前（例：「特選丸大豆しょうゆ 1L」→「しょうゆ」、「トイレットペーパー12R」→「トイレットペーパー」）。メーカー名・容量・個数は入れない。用途で別の品物になるものは区別する（「洗濯洗剤」「食器用洗剤」など。「洗剤」だけにしない）。値引きの行は ""。${names ? "\n- 同じ種類の品物が「今ある呼び名」にあれば、label はその表記をそのまま使う。種類が違うもの（しょうゆとポン酢など）は、無理に合わせない。" : ""}
 - 読めない行は推測で埋めず、入れない。
 
 分類名と説明：
-${cats}`;
+${cats}${names ? "\n\n今ある呼び名：" + names : ""}`;
 }
 
 function runClaude(images, prompt) {
@@ -98,7 +101,9 @@ function parseResult(text, job) {
   const int = v => { const n = Math.round(Number(String(v ?? "").replace(/[^0-9.-]/g, ""))); return Number.isFinite(n) ? n : null; };
   const items = (Array.isArray(r.items) ? r.items : []).map(it => ({
     name: String(it?.name ?? "").slice(0, 60),
+    label: String(it?.label ?? "").trim().slice(0, 30),
     price: int(it?.price),
+    qty: Math.min(99, Math.max(1, int(it?.qty) || 1)),
     category: names.has(it?.category) ? it.category : ""
   })).filter(it => it.name && it.price !== null && it.price !== 0).slice(0, 80);
   if (!items.length) throw new Error("no items");

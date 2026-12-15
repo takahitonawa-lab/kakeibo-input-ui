@@ -185,8 +185,8 @@
     /* ログイン画面。ログインを確かめるまでは、入力画面も分析も出さない */
     #view-login { display: none; height: 100svh; overflow-y: auto; padding: 20px; }
     body.signed-out #view-login { display: flex; align-items: center; justify-content: center; }
-    body.signed-out #view-input, body.signed-out #view-dashboard, body.signed-out .bottom-tab-bar,
-    body.booting #view-input, body.booting #view-dashboard, body.booting .bottom-tab-bar { display: none !important; }
+    body.signed-out #view-input, body.signed-out #view-items, body.signed-out #view-dashboard, body.signed-out .bottom-tab-bar,
+    body.booting #view-input, body.booting #view-items, body.booting #view-dashboard, body.booting .bottom-tab-bar { display: none !important; }
     .login-box { width: 100%; max-width: 360px; text-align: center; background: var(--card-bg); border: var(--border-thick) solid #fff; border-radius: 28px; padding: 30px 22px 26px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
     .login-icon { width: 120px; height: 120px; object-fit: contain; opacity: .8; }
     .login-lead { font-size: 13px; font-weight: bold; color: var(--muted); margin: 10px 0 18px; }
@@ -245,6 +245,43 @@
     .rc-thumbs img { width: 64px; height: 86px; object-fit: cover; border-radius: 10px; border: 1.5px solid #ffe0ec; }
     .rc-prep-msg { text-align: center; font-size: 13px; font-weight: bold; color: var(--muted); line-height: 1.6; margin-bottom: 4px; }
     .rc-prep-msg b { display: block; font-size: 15px; color: var(--text, #4a4a5a); }
+
+    /* 買ったもの（レシートの品物） */
+    #view-items { display: none; height: 100%; }
+    #view-items.show { display: block; }
+    .it-title { font-size: 22px; font-weight: 900; color: #555; margin: 12px 4px 2px; }
+    .it-lead { font-size: 12px; font-weight: bold; color: var(--muted); margin: 0 4px 12px; }
+    #itQ { border-color: #ffe0ec; height: 48px; font-size: 16px; }
+    .it-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .it-tabs button { flex: 1; padding: 9px; border-radius: 999px; border: 1.5px solid #eee; background: #fff; font-size: 12.5px; font-weight: bold; color: #666; cursor: pointer; }
+    .it-tabs button.on { background: var(--accent-pink); border-color: var(--accent-pink); color: #fff; }
+    .it-main { min-width: 0; flex: 1; }
+    .it-main .h-memo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .it-right { flex: 0 0 auto; display: flex; gap: 8px; align-items: center; color: #d9b5c6; }
+    .it-right b { font-size: 16px; font-weight: 900; color: var(--accent-pink); }
+    .it-empty { text-align: center; padding: 30px 10px; font-size: 13px; font-weight: bold; color: var(--muted); line-height: 1.8; }
+    .it-two { display: flex; gap: 8px; margin-bottom: 14px; }
+    .it-two > div { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #fff; border: 1.5px solid #ffe0ec; border-radius: 16px; padding: 10px 12px; }
+    .it-two small, .it-two span { font-size: 11px; font-weight: bold; color: var(--muted); }
+    .it-two b { font-size: 22px; font-weight: 900; color: var(--accent-pink); }
+    .it-two .best { border-color: #a7ecd0; }
+    .it-two .best b, .it-row em.lo { color: #10b981; }
+    .it-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #fff0f5; cursor: pointer; }
+    .it-row > div { min-width: 0; }
+    .it-row b { display: block; font-size: 13px; color: #555; }
+    .it-row span { display: block; font-size: 11px; color: var(--muted); }
+    .it-row em { flex: 0 0 auto; font-style: normal; font-weight: 900; font-size: 15px; color: var(--accent-pink); text-align: right; }
+    .it-row em small { display: block; font-size: 10px; color: var(--muted); }
+    .it-link { width: 100%; margin-top: 14px; padding: 11px; border-radius: 14px; border: 1.5px dashed #ffc6dc; background: #fff; color: var(--accent-pink); font-weight: 900; font-size: 13px; cursor: pointer; }
+    .it-raw { margin: 0 4px 14px; font-weight: bold; font-size: 14px; }
+    .it-hint { font-size: 11.5px; font-weight: bold; color: var(--muted); margin: 12px 4px 0; line-height: 1.6; }
+    .it-chips { max-height: 150px; overflow-y: auto; }
+    .it-chips button { flex: 0 1 auto; padding: 9px 14px; }
+    .rc-name small { display: block; font-size: 10.5px; color: var(--muted); font-weight: normal; overflow: hidden; text-overflow: ellipsis; }
+    .rc-price { text-align: right; }
+    .rc-price i { display: block; font-style: normal; font-size: 10px; font-weight: bold; color: var(--muted); }
+    .rc-price i.up { color: #d97706; }
+    .rc-price i.dn { color: #10b981; }
 
     /* ▼ 追加：タブ切り替えとダッシュボード用のCSS ▼ */
     .bottom-tab-bar {
@@ -407,6 +444,18 @@
     </div>
   </div>
 
+  <!-- 買ったもの：レシートで登録した品物を、いつ・どこで・いくらで買ったか調べる -->
+  <div id="view-items">
+    <div class="page">
+      <h2 class="it-title">🧺 買ったもの</h2>
+      <p class="it-lead">いつ・どこで・いくらで買ったか調べられるよ</p>
+      <input id="itQ" type="search" placeholder="🔍 しょうゆ、たまご、洗剤…" autocomplete="off">
+      <div class="it-tabs" id="itTabs"><button type="button" data-cat="" class="on">すべて</button><button type="button" data-cat="食費">食費</button><button type="button" data-cat="日用品">日用品</button></div>
+      <div class="section-title" style="padding-left:4px;">最近買った順<small>タップで履歴が見られるよ</small></div>
+      <div id="itList"></div>
+    </div>
+  </div>
+
   <div id="view-dashboard">
     <!-- 分析のデータは入力画面が表示されたあとに裏で先に読み込み、記録を変えたときも裏で読み直す -->
     <div class="dash-updating" id="dashUpdating">最新に更新中…</div>
@@ -466,6 +515,10 @@
         <span class="tab-icon">📝</span>
         入力する
       </div>
+      <div class="tab-item" id="tab-items" onclick="switchTab('items')">
+        <span class="tab-icon">🧺</span>
+        買ったもの
+      </div>
       <div class="tab-item" id="tab-dashboard" onclick="switchTab('dashboard')">
         <span class="tab-icon">📊</span>
         分析する
@@ -500,6 +553,14 @@
         <button type="submit" class="sheet-save" id="editSave">保存する</button>
       </div>
     </form>
+  </div>
+
+  <!-- 買ったものの履歴・呼び名の修正パネル -->
+  <div class="sheet-backdrop" id="itBackdrop"></div>
+  <div class="sheet" id="itSheet" role="dialog" aria-modal="true" aria-labelledby="itTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-head"><span class="sheet-title" id="itTitle"></span><button type="button" class="sheet-close" id="itClose" aria-label="閉じる">✕</button></div>
+    <div class="card" id="itBody"></div>
   </div>
 
   <!-- レシートの確認パネル -->
@@ -604,6 +665,8 @@
     let dashPreloaded = false;
     let appStarted = false;   // ログインを確かめて入力画面を動かし始めた
     let authLost = false;     // ログインが切れた（再ログインまで通信しない）
+    let itemRows = null;      // 買ったもの（新しい順）。端末には保存しない
+    let itemsStale = false;   // 品物を登録したので、読み直す必要がある
 
     // ---------- 通信 ----------
 
@@ -1012,6 +1075,7 @@
         renderSync(false);
         loadMemoStats();
         // 入力画面が整ってから、分析のデータを裏で先に読み込む（開いたときにすぐ見せるため）
+        if (!itemRows) setTimeout(() => { if (!itemRows) loadItems(); }, 800);
         if (!dashPreloaded) { dashPreloaded = true; setTimeout(() => { if (!Dash.hasData() && !dashLoading) refreshDash(); }, 1500); }
       } catch (e) {
         if (seq !== loadSeq || e instanceof AuthError) return;
@@ -1204,7 +1268,8 @@
           rec.failed = false;
           renderHistory();
           try {
-            await api("add", { localId: rec.localId, amount: rec.amount, category: rec.category, method: "", memo: rec.memo, date: rec.date }, { keepalive: true });
+            await api("add", { localId: rec.localId, amount: rec.amount, category: rec.category, method: "", memo: rec.memo, date: rec.date, ...(rec.items ? { items: JSON.stringify(rec.items) } : {}) }, { keepalive: true });
+            if (rec.items) itemsStale = true;
             outbox = outbox.filter(r => r.localId !== rec.localId);
             save(KEY_OUTBOX, outbox);
             justSent.unshift({ ...rec, sentAt: Date.now() });
@@ -1227,6 +1292,7 @@
       }
       if (sentAny) {
         scheduleDashRefresh();
+        if (itemsStale) loadItems();
         load();
       }
     }
@@ -1253,6 +1319,7 @@
       }
       try {
         await api("delete", { rowId: id }, { keepalive: true });
+        loadItems();
         scheduleDashRefresh();
       } catch (e) {
         if (e instanceof AuthError) return true;
@@ -1333,11 +1400,146 @@
         closeEditor();
         showToast("修正完了！", "記録を直したよ♪");
         scheduleDashRefresh();
+        loadItems();
         load({ keepOlder: true });
       } catch (err) {
         btn.disabled = false;
         btn.textContent = "保存する";
         if (err instanceof AuthError) { closeEditor(); return; }
+        alert("保存できませんでした。通信状態を確認して、もう一度試してね。");
+      }
+    });
+
+    // ---------- 買ったもの ----------
+
+    const ITEM_CATS = ["食費", "日用品"];  // 品物を残す分類
+    let itSeq = 0, itCat = "", itFailed = false, itView = null;
+
+    async function loadItems() {
+      const seq = ++itSeq;
+      try {
+        const d = await api("items", {}, { timeout: 20000, retries: 1 });
+        if (seq !== itSeq || !Array.isArray(d.rows)) return;
+        // 日付の新しい順。同じ日は、あとから登録したものを先に
+        itemRows = d.rows.map((r, i) => ({ ...r, i })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.i - a.i));
+        itemsStale = false;
+        itFailed = false;
+      } catch (e) {
+        if (seq !== itSeq || e instanceof AuthError) return;
+        itFailed = true;
+      }
+      renderItems();
+      if (rc && !$("rcBody").hidden) rcRenderGroups();
+    }
+
+    // 今年の日付は「12/13」、前の年は「2025/12/13」
+    const itDate = d => d.slice(0, 4) === String(new Date().getFullYear()) ? `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}` : d;
+    function itAgo(d) {
+      const n = Math.round((new Date(ymd(new Date())) - new Date(d.replace(/\//g, "-"))) / 864e5);
+      return n === 0 ? "今日" : n === 1 ? "昨日" : n > 1 ? `${n}日前` : "";
+    }
+
+    // 呼び名ごとにまとめる（itemRows は新しい順なので、各まとまりの先頭が前回の買い物）
+    function itemGroups() {
+      const map = new Map();
+      (itemRows || []).forEach(r => { if (!map.has(r.name)) map.set(r.name, []); map.get(r.name).push(r); });
+      return map;
+    }
+
+    function renderItems() {
+      if (!itemRows) {
+        $("itList").innerHTML = `<div class="it-empty">${itFailed ? '読み込めなかったよ。<br>通信を確認して、もう一度タブを押してね' : "読み込み中…"}</div>`;
+        return;
+      }
+      const q = normalize($("itQ").value.trim());
+      const list = [...itemGroups()].filter(([name, rows]) => (!itCat || rows[0].category === itCat)
+        && (!q || rows.some(r => normalize(name + " " + r.raw + " " + r.store).includes(q))));
+      $("itList").innerHTML = list.slice(0, 200).map(([name, rows]) => {
+        const r = rows[0], ago = itAgo(r.date);
+        return `<div class="history-item tappable" data-name="${esc(name)}"><div class="it-main"><div class="h-memo">${esc(name)}</div><div class="h-sub">${itDate(r.date)}${ago ? `（${ago}）` : ""} · ${esc(r.store)}</div></div><div class="it-right"><b>¥${yen(r.price)}</b><span>›</span></div></div>`;
+      }).join("") || `<div class="it-empty">${itemRows.length ? "見つからなかったよ" : "まだ何もないよ。<br>レシートを撮って登録すると、<br>食費と日用品の品物がここにたまっていくよ"}</div>`;
+    }
+    $("itQ").addEventListener("input", renderItems);
+    $("itTabs").addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      itCat = b.dataset.cat;
+      $("itTabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+      renderItems();
+    });
+    $("itList").addEventListener("click", e => {
+      const el = e.target.closest("[data-name]");
+      if (el) openItem(el.dataset.name);
+    });
+
+    function itClose() {
+      itView = null;
+      $("itBackdrop").classList.remove("show");
+      $("itSheet").classList.remove("show");
+    }
+    $("itClose").addEventListener("click", itClose);
+    $("itBackdrop").addEventListener("click", itClose);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && itView) itClose(); });
+
+    // 品物の履歴
+    function openItem(name) {
+      const rows = itemGroups().get(name);
+      if (!rows) { itClose(); return; }
+      itView = { name };
+      const last = rows[0], min = rows.reduce((a, b) => b.price < a.price ? b : a);
+      $("itTitle").textContent = name;
+      $("itBody").innerHTML = `<div class="it-two"><div><small>前回</small><b>¥${yen(last.price)}</b><span>${itDate(last.date)}・${esc(last.store)}</span></div>
+        <div class="best"><small>いちばん安い</small><b>¥${yen(min.price)}</b><span>${itDate(min.date)}・${esc(min.store)}</span></div></div>
+        <label>買った履歴（1つあたりの税込）</label>
+        ${rows.slice(0, 100).map(r => `<div class="it-row" data-id="${esc(r.id)}"><div><b>${itDate(r.date)}　${esc(r.store)}</b><span>${esc(r.raw)}</span></div><em class="${r.price === min.price ? "lo" : ""}">¥${yen(r.price)}${r.qty > 1 ? `<small>${r.qty}つ購入</small>` : ""}</em></div>`).join("")}
+        <button type="button" class="it-link" data-act="rename">✏️ 呼び名を直す・まとめる</button>
+        <p class="it-hint">別の品物が混ざっているときは、その行をタップすると、それだけ直せるよ</p>`;
+      $("itBackdrop").classList.add("show");
+      $("itSheet").classList.add("show");
+      $("itSheet").scrollTop = 0;
+    }
+
+    // 呼び名の修正。row があればその品名の分だけ、なければ呼び名をまるごと変える
+    function openRename(name, row) {
+      itView = { name, row };
+      $("itTitle").textContent = "呼び名を直す";
+      const others = [...itemGroups().keys()].filter(n => n !== name);
+      $("itBody").innerHTML = `${row ? `<label>レシートの品名</label><p class="it-raw">${esc(row.raw)}</p>` : ""}
+        <label>呼び名</label><input id="itName" maxlength="30" autocomplete="off" value="${esc(name)}">
+        ${others.length ? `<label>今ある呼び名から選ぶ</label><div class="rc-chips it-chips">${others.map(n => `<button type="button" data-pick="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+        <p class="it-hint">${row ? "この品名の記録だけ変わるよ" : `「${esc(name)}」の記録が全部変わるよ`}。同じ品名は、次からこの呼び名になるよ</p>
+        <div class="sheet-actions"><button type="button" class="sheet-del" data-act="back">やめる</button><button type="button" class="sheet-save" data-act="save">保存する</button></div>
+        ${row ? '<button type="button" class="it-link" data-act="delete">🗑 この品物の記録を消す（家計簿の金額はそのまま）</button>' : ""}`;
+      $("itSheet").scrollTop = 0;
+    }
+
+    $("itBody").addEventListener("click", async e => {
+      if (!itView) return;
+      const pick = e.target.closest("[data-pick]");
+      if (pick) { $("itName").value = pick.dataset.pick; return; }
+      const line = e.target.closest(".it-row");
+      if (line) { const r = itemRows.find(x => x.id === line.dataset.id); if (r) openRename(r.name, r); return; }
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      const { name, row } = itView, act = b.dataset.act;
+      if (act === "rename") return openRename(name);
+      if (act === "back") return openItem(name);
+      const next = act === "save" ? $("itName").value.replace(/\s+/g, " ").trim() : name;
+      if (act === "save" && (!next || next === name)) return openItem(name);
+      if (act === "delete" && !confirm("この品物の記録を消してもいい？")) return;
+      b.disabled = true;
+      try {
+        if (act === "save") await api("item_rename", { from: name, name: next, raw: row ? row.raw : "" });
+        else await api("item_delete", { itemId: row.id });
+        itSeq++;  // 変更前に始めた読み込みの結果は使わない
+        itemRows = act === "save"
+          ? itemRows.map(r => r.name === name && (!row || r.raw === row.raw) ? { ...r, name: next } : r)
+          : itemRows.filter(r => r.id !== row.id);
+        renderItems();
+        openItem(next);
+      } catch (err) {
+        b.disabled = false;
+        if (err instanceof AuthError) { itClose(); return; }
         alert("保存できませんでした。通信状態を確認して、もう一度試してね。");
       }
     });
@@ -1448,7 +1650,7 @@
     function rcRender(result) {
       const cats = (master && master.categories) || [];
       rc = {
-        items: (result.items || []).map(it => ({ name: String(it.name || ""), price: Number(it.price) || 0, category: cats.includes(it.category) ? it.category : "" }))
+        items: (result.items || []).map(it => ({ name: cleanRaw(it.name), label: String(it.label || ""), qty: Math.max(1, Number(it.qty) || 1), price: Number(it.price) || 0, category: cats.includes(it.category) ? it.category : "" }))
       };
       $("rcStore").value = result.store || "";
       $("rcDate").value = result.date || ymd(new Date());
@@ -1461,16 +1663,65 @@
       $("rcAddNote").textContent = rcImages.length > 1 ? `いま ${rcImages.length}枚。重なった行は1回だけ数えるよ` : "長いレシートは、上から順に少し重ねて足してね";
       rcUpdate();
     }
+
+    // レシートの品名は、スペースや全角半角の違いを無視して比べる
+    const rawKey = s => normalize(s).replace(/\s+/g, "");
+    // 軽減税率の印（※ や *）は、読み取りのたびに付いたり付かなかったりするので、品名から外す
+    const cleanRaw = s => String(s || "").replace(/^[\s*＊※]+/, "").replace(/\s*※.*$/, "").replace(/[\s*＊]+$/, "") || String(s || "");
+    // 呼び名：前に同じ品名を登録していれば、そのときの（直したあとの）呼び名を使う
+    function rcLabel(it) {
+      const key = rawKey(it.name);
+      const past = (itemRows || []).find(r => rawKey(r.raw) === key);
+      return past ? past.name : it.label || it.name;
+    }
+
+    // 残す品物（食費・日用品）と、1つあたりの税込の金額。値引きの行は、同じ分類の直前の品物から引く。
+    // その品物の半額を超える値引きは、まとめての値引きとみて、それまでの同じ分類の品物に金額の割合で配る
+    function rcGoods() {
+      const { raw, total } = rcSplit();
+      const ratio = total > 0 && raw > 0 ? total / raw : 1;
+      // 合計が明細より 4〜10% 多ければ外税とみて、食費は8%・日用品は10% を足す。それ以外の差は同じ割合で配る
+      const rate = c => Math.abs(ratio - 1) < 0.01 ? 1 : ratio >= 1.04 && ratio <= 1.105 ? (c === "食費" ? 1.08 : 1.1) : ratio;
+      const out = [];
+      rc.items.forEach((it, i) => {
+        if (it.price > 0) out.push({ i, it, net: it.price });
+        else {
+          const same = out.filter(g => g.it.category === it.category), t = same[same.length - 1];
+          if (!t) return;
+          if (-it.price <= t.net * 0.5) { t.net += it.price; return; }
+          const sum = same.reduce((a, g) => a + g.net, 0);
+          same.forEach(g => { g.net += it.price * g.net / sum; });
+        }
+      });
+      return out.filter(g => ITEM_CATS.includes(g.it.category) && g.net > 0).map(g => ({
+        i: g.i, category: g.it.category, name: rcLabel(g.it), raw: g.it.name, qty: g.it.qty, price: Math.max(1, Math.round(g.net * rate(g.it.category) / g.it.qty))
+      }));
+    }
+
     // 分類ごとのまとまり。分類を決めきれなかった品物は「分類をえらんでね」として先頭に出す
     function rcRenderGroups() {
       const cats = (master && master.categories) || [];
       const order = ["", ...cats];
       const groups = order.map(c => ({ c, idx: rc.items.map((it, i) => i).filter(i => rc.items[i].category === c) })).filter(g => g.idx.length);
+      const goods = new Map(rcGoods().map(g => [g.i, g]));
+      const nameHtml = (it, i) => {
+        const g = goods.get(i);
+        return g && g.name !== it.name ? `${esc(g.name)}<small>${esc(it.name)}</small>` : esc(it.name);
+      };
+      // 前に同じ品名を買っていれば、1つあたりの差を出す（容量の違う品物とは比べない）
+      const date = ($("rcDate").value || ymd(new Date())).replace(/-/g, "/");
+      const diffHtml = i => {
+        const g = goods.get(i);
+        const past = g && (itemRows || []).find(r => r.date <= date && rawKey(r.raw) === rawKey(g.raw));
+        if (!past) return "";
+        const d = g.price - past.price;
+        return d ? `<i class="${d > 0 ? "up" : "dn"}">前より ${d > 0 ? "+" : "−"}${yen(Math.abs(d))}円</i>` : "<i>前と同じ</i>";
+      };
       $("rcGroups").innerHTML = groups.map(g => {
         const sum = g.idx.reduce((a, i) => a + rc.items[i].price, 0);
         return `<div class="rc-group${g.c ? "" : " need"}">
           <div class="rc-ghead" data-group="${esc(g.c)}"><span>${g.c ? esc(g.c) : "分類をえらんでね"}<small>${g.idx.length}品</small></span><span>¥${yen(sum)}</span></div>
-          ${g.idx.map(i => { const it = rc.items[i]; return `<div class="rc-row${rc.sel.has(i) ? " sel" : ""}" data-i="${i}"><span class="rc-check">✓</span><span class="rc-name">${esc(it.name)}</span><span class="rc-price">${it.price < 0 ? "−" : ""}¥${yen(Math.abs(it.price))}</span></div>`; }).join("")}
+          ${g.idx.map(i => { const it = rc.items[i]; return `<div class="rc-row${rc.sel.has(i) ? " sel" : ""}" data-i="${i}"><span class="rc-check">✓</span><span class="rc-name">${nameHtml(it, i)}</span><span class="rc-price">${it.price < 0 ? "−" : ""}¥${yen(Math.abs(it.price))}${diffHtml(i)}</span></div>`; }).join("")}
         </div>`;
       }).join("");
       const n = rc.sel.size;
@@ -1507,7 +1758,7 @@
       rcRenderGroups();
     });
     $("rcSelClear").addEventListener("click", () => { if (rc) { rc.sel.clear(); rcRenderGroups(); } });
-    $("rcTotal").addEventListener("input", rcUpdate);
+    $("rcTotal").addEventListener("input", () => { if (rc) rcRenderGroups(); });
 
     // 分類ごとの登録額。明細の小計を分類ごとに足し、レシートの合計に合うように税・値引きを按分する
     // （端数は金額の大きい分類に寄せる）。合計が読めていなければ、明細の金額のまま使う
@@ -1547,8 +1798,10 @@
       const { out } = rcSplit();
       const memo = $("rcStore").value.trim();
       const date = $("rcDate").value || ymd(new Date());
+      const goods = rcGoods();
       out.forEach(([category, amount]) => {
-        outbox.push({ localId: newLocalId(), amount, category, memo, date });
+        const items = goods.filter(g => g.category === category).map(({ name, raw, price, qty }) => ({ name, raw, price, qty }));
+        outbox.push({ localId: newLocalId(), amount, category, memo, date, ...(items.length ? { items } : {}) });
         countMemo(memo, category);
       });
       save(KEY_OUTBOX, outbox);
@@ -1799,19 +2052,18 @@
     }
 
     window.switchTab = function(target) {
-      if(target === 'input') {
-        $('view-input').style.display = 'block';
-        $('view-dashboard').classList.remove('show');
-        $('tab-input').classList.add('active');
-        $('tab-dashboard').classList.remove('active');
-      } else {
+      $('view-input').style.display = target === 'input' ? 'block' : 'none';
+      $('view-items').classList.toggle('show', target === 'items');
+      $('view-dashboard').classList.toggle('show', target === 'dashboard');
+      ['input', 'items', 'dashboard'].forEach(t => $('tab-' + t).classList.toggle('active', t === target));
+      if (target === 'items') {
+        // 開くたびに裏で読み直す（もう1台のスマホで登録した分も出るように）
+        renderItems();
+        loadItems();
+      } else if (target === 'dashboard') {
         if (!Dash.hasData() && !dashLoading) { $("dashLoading").textContent = "📊 分析を準備中…"; refreshDash(); }
         Dash.loadChart().catch(() => {});
         updateDashBadge();
-        $('view-input').style.display = 'none';
-        $('view-dashboard').classList.add('show');
-        $('tab-input').classList.remove('active');
-        $('tab-dashboard').classList.add('active');
         if (Dash.hasData()) Dash.render();
       }
     };
